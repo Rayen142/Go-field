@@ -1,0 +1,45 @@
+# Laravel Cloud Configuration
+# https://cloud.laravel.com
+
+environment: production
+php: 8.3
+
+build:
+  - composer install --no-dev --optimize-autoloader
+  - npm ci && npm run build
+  - mkdir -p storage/app/public/lapangan-images
+  - mkdir -p storage/app/public/payment-proofs
+  - php artisan storage:link --force
+  - php artisan config:cache
+  - php artisan route:cache
+  - php artisan view:cache
+  - php artisan filament:optimize
+
+deploy:
+  - php artisan migrate --force
+  - php artisan config:clear
+  - php artisan cache:clear
+  - php artisan view:clear
+  - php artisan config:cache
+  - php artisan route:cache
+  - php artisan view:cache
+  - php artisan queue:restart
+
+storage:
+  - storage/app/public
+
+cron:
+  - schedule: "* * * * *"
+    command: "php artisan schedule:run"
+
+queues:
+  - connection: database
+    queue: default
+    processes: 2
+    tries: 3
+    timeout: 90
+    sleep: 3
+
+health:
+  path: /
+  timeout: 10
