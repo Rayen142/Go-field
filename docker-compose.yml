@@ -80,7 +80,7 @@ services:
       - go-field-network
 
   # ===============================
-  # 6. Grafana
+  # 6. Grafana (UPDATED)
   # ===============================
   grafana:
     image: grafana/grafana:latest
@@ -91,6 +91,11 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
+      # Izinkan dashboard anonim jika mau (opsional)
+      # GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      # Mount konfigurasi Provisioning yang baru kita buat
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
     depends_on:
       - prometheus
     networks:
